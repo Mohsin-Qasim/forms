@@ -2,6 +2,12 @@
 $conn = new mysqli("localhost", "root", "", "trycrud");
 if ($conn->connect_error) die("Connection failed! " . $conn->connect_error);
 
+
+require 'vendor/autoload.php';
+
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+
 // CREATE
 if (isset($_POST['save'])) {
     $name = $_POST['name'];
@@ -13,18 +19,62 @@ if (isset($_POST['save'])) {
         $original = basename($_FILES['photo']['name']);
         $photoname = time() . "_" . $original;
 
-        // Check if uploads directory exists
-        if (!is_dir('uploads')) {
-            mkdir('uploads');
-        }
 
         move_uploaded_file($_FILES['photo']['tmp_name'], "uploads/" . $photoname);
+
     }
+
+    $conn->query("INSERT INTO data (name, email, address, photo) VALUES ('$name', '$email', '$address', '$photoname')");
+        $mail = new PHPMailer(true);
+
+  try {
+    //Server settings
+    $mail->isSMTP();
+    $mail->Host = 'smtp.gmail.com'; // Set the SMTP server to send through
+    $mail->SMTPAuth = true;
+    $mail->Username =  'mm29314782@gmail.com';
+    $mail->Password = 'vzcg pfcz qvqj kbty';
+    $mail->SMTPSecure = 'tls';
+    $mail->Port = 587; 
+    
+    $mail->setFrom('mm29314782@gmail.com', 'Aptech Learning');
+    $mail->addAddress($email);
+
+    $mail->isHTML(true);
+    $mail->Subject = 'SRO Report';
+
+    $mail->Body = "
+
+<h4>
+  Dear $name,
+</h4>
+
+<p>Your Report is not Good in 
+<p>Now you come tomorrow with parents</p>
+<br>
+<p>Best regards, <br> M.Hassan</p>
+
+";
+$mail->send();
+
+    
+
+  }
+  catch (Exception $e) {
+  echo "Message could not be sent. Mailer Error: {$mail->ErrorInfo}";  
+
+}
+
+
+
+
+    }
+
 
     $stmt = $conn->prepare("INSERT INTO data (name, email, address, photo) VALUES (?, ?, ?, ?)");
     $stmt->bind_param("ssss", $name, $email, $address, $photoname);
-    $stmt->execute();
-}
+ 
+
 
 // DELETE
 if (isset($_GET['delete'])) {
